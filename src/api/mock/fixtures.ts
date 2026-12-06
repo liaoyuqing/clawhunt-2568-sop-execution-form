@@ -13,6 +13,7 @@ export const STEP_SCHEMA: StepSchema = {
       required: true,
       placeholder: '请输入客户名称',
       help: '与关联企业选择器的结果保持一致',
+      maxLength: 40,
     },
     {
       key: 'visit_summary',
@@ -20,6 +21,7 @@ export const STEP_SCHEMA: StepSchema = {
       type: 'textarea',
       required: true,
       placeholder: '记录本次回访的关键结论、客户诉求与待办',
+      maxLength: 500,
     },
     {
       key: 'deal_amount_cents',
@@ -55,7 +57,7 @@ export const STEP_SCHEMA: StepSchema = {
       label: '关联企业',
       type: 'relation',
       relationType: 'company',
-      help: '输入关键字后搜索企业主数据',
+      help: '单选：输入关键字后在下拉候选中选择一家企业',
     },
     {
       key: 'needs_manager',
@@ -110,7 +112,7 @@ export const DEMO_VALUES: Record<string, unknown> = {
   attachments: [
     { uid: 'att-1', name: '回访纪要-20261205.pdf', size: 245760, mime: 'application/pdf' },
   ] as AttachmentItem[],
-  related_company: [{ id: 'c-1002', name: '云岭咨询（示例）', extra: '管理咨询 · 会员企业' }] as RelationItem[],
+  related_company: { id: 'c-1002', name: '云岭咨询（示例）', extra: '管理咨询 · 会员企业' } as RelationItem,
   needs_manager: true,
 };
 

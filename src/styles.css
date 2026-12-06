@@ -275,6 +275,89 @@ body {
   color: var(--sop-muted);
 }
 
+.sop-relation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sop-relation__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  background: #eef4ff;
+  color: #1f3a68;
+  border-radius: 999px;
+  padding: 3px 6px 3px 12px;
+  font-size: 13px;
+}
+
+.sop-relation__chip-id {
+  color: var(--sop-muted);
+  font-size: 12px;
+}
+
+.sop-relation__combo {
+  position: relative;
+}
+
+.sop-relation__panel {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border: 1px solid var(--sop-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 35, 70, 0.12);
+  max-height: 232px;
+  overflow: auto;
+}
+
+.sop-relation__empty {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--sop-muted);
+  font-size: 13px;
+}
+
+.sop-relation__options {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+
+.sop-relation__option {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+}
+
+.sop-relation__option:hover,
+.sop-relation__option.is-active {
+  background: #f2f6ff;
+}
+
+.sop-relation__option span {
+  color: var(--sop-muted);
+}
+
+.sop-attachment__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
 .sop-attachment__input {
   position: absolute;
   width: 1px;

@@ -51,6 +51,28 @@
 字典选项正常加载。
 实测：通过；截图 docs/screenshots/06-template-editor-preview.png。
 
+## 附加验收 · 关联对象为单值选择器（预检返修 A）
+
+判据命令：`npm test -- StepOutputForm`。
+用例 1 `starts empty and filters relation candidates from a searchable combobox`：初始输入框为空、无已选 chip；
+聚焦后下拉面板出现 6 个候选；输入「星野」后只剩 `c-1001`，`c-1002` 从面板消失；点选后 `onChange` 收到
+单个对象 `{ id: 'c-1001', name: '星野科技（示例）' }`，且所有回调值都不是数组（无追加式列表）。
+用例 2 `replaces the selected relation instead of appending and clears it back to empty`：初始 chip 为 c-1002；
+改选 c-1001 后 chip 变为星野科技且不再含云岭咨询，`relation-selected-*` 节点始终只有 1 个；点「清除」后 chip 消失、输入框回到空。
+用例 3 `supports keyboard selection in the relation combobox`：聚焦后按 `ArrowDown` + `Enter` 选中第二项 c-1002。
+实测：通过；截图 docs/screenshots/07-relation-combobox.png（展开态过滤「星」→ 星野科技）与 01（已选态 chip）。
+
+## 附加验收 · 文本输入安全与 XSS（预检返修 B）
+
+判据命令：`npm test -- StepOutputForm`。
+用例 `strips control characters and enforces the field maxLength with a visible notice (safety)`：输入 `张\u0001三\u0007`
+后值为「张三」且提示「已剔除 2 个不可见控制字符」；输入 45 个「客」后值被截到 40 字且提示「已按字段上限 40 字截断」。
+用例 `renders text payloads as inert text and never injects markup (XSS safety)`：把 `<img src=x onerror=alert(1)>`
+同时传入文本字段与关联对象 name，断言文本字段以原样值显示、chip 用 `getByText` 命中同一字符串（纯文本节点），
+并且容器内 `img`、`script`、`iframe` 节点数均为 0。
+全仓库 `dangerouslySetInnerHTML` 检索结果为空（见正文）。
+实测：通过。
+
 ## 截图复现
 
 ```bash
@@ -69,5 +91,6 @@ ok   03-skip-dialog-validation.png  scene=skip  1280x820
 ok   04-block-dialog-validation.png  scene=block  1280x900
 ok   05-blocked-state-resolve.png  scene=blocked  1440x1400
 ok   06-template-editor-preview.png  scene=preview  1440x1200
-all 6 screenshots written to docs/screenshots
+ok   07-relation-combobox.png  scene=relation  1440x1600
+all 7 screenshots written to docs/screenshots
 ```

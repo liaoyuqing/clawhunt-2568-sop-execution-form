@@ -6,7 +6,7 @@ import { TemplateEditorPreview } from './preview/TemplateEditorPreview';
 
 type Tab = 'execution' | 'preview';
 
-const SCENES: ExecutionScene[] = ['default', 'error', 'skip', 'block', 'blocked'];
+const SCENES: ExecutionScene[] = ['default', 'error', 'skip', 'block', 'blocked', 'relation'];
 
 function resolveScene(value: string | null): ExecutionScene | 'preview' {
   if (value === 'preview') return 'preview';

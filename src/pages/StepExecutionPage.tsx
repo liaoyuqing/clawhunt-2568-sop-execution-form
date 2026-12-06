@@ -10,7 +10,7 @@ import type { BlockedState } from '../api/types';
 import { mockApi } from '../api/mock/mockApi';
 import { BLOCKED_DEMO, DEMO_VALUES, STEP_SCHEMA } from '../api/mock/fixtures';
 
-export type ExecutionScene = 'default' | 'error' | 'skip' | 'block' | 'blocked';
+export type ExecutionScene = 'default' | 'error' | 'skip' | 'block' | 'blocked' | 'relation';
 
 export interface StepExecutionPageProps {
   /** Demo-only entry states used by the screenshot script and tests. */
@@ -27,7 +27,11 @@ const DEMO_ERRORS: FieldErrors = {
 };
 
 export function StepExecutionPage({ scene = 'default' }: StepExecutionPageProps): React.ReactElement {
-  const [values, setValues] = useState<FormValues>(() => ({ ...(DEMO_VALUES as unknown as FormValues) }));
+  const [values, setValues] = useState<FormValues>(() => {
+    const initial = { ...(DEMO_VALUES as unknown as FormValues) };
+    if (scene === 'relation') initial.related_company = null;
+    return initial;
+  });
   const [errors, setErrors] = useState<FieldErrors>(() => (scene === 'error' ? { ...DEMO_ERRORS } : {}));
   const [submitting, setSubmitting] = useState(false);
   const [skipOpen, setSkipOpen] = useState(scene === 'skip');
@@ -129,6 +133,7 @@ export function StepExecutionPage({ scene = 'default' }: StepExecutionPageProps)
         errors={errors}
         onChange={handleChange}
         disabled={Boolean(blocked)}
+        autoOpenRelationKey={scene === 'relation' ? 'related_company' : undefined}
       />
 
       <footer className="page__actions">

@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const baseUrl = (process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173').replace(/\/+$/, '');
+const baseUrl = (process.env.PREVIEW_URL ?? 'http://localhost:4173').replace(/\/+$/, '');
 const outDir = resolve(root, process.env.OUT_DIR ?? 'docs/screenshots');
 
 const CANDIDATES = [
@@ -37,6 +37,7 @@ const SHOTS = [
   { scene: 'block', file: '04-block-dialog-validation.png', width: 1280, height: 900 },
   { scene: 'blocked', file: '05-blocked-state-resolve.png', width: 1440, height: 1400 },
   { scene: 'preview', file: '06-template-editor-preview.png', width: 1440, height: 1200 },
+  { scene: 'relation', file: '07-relation-combobox.png', width: 1440, height: 1600 },
 ];
 
 mkdirSync(outDir, { recursive: true });

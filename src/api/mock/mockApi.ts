@@ -102,7 +102,9 @@ export const mockApi: SopApi = {
   async searchRelations(_objectType: string, keyword: string): Promise<RelationItem[]> {
     await wait();
     const term = keyword.trim();
-    if (!term) return [];
+    // Empty keyword behaves like the real endpoint: return the first page so the
+    // combobox has candidates as soon as it is focused.
+    if (!term) return COMPANIES.slice(0, 6).map((item) => ({ ...item }));
     return COMPANIES.filter((item) => item.name.includes(term)).map((item) => ({ ...item }));
   },
 

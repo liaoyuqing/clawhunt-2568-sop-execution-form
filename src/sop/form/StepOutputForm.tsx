@@ -11,6 +11,8 @@ export interface StepOutputFormProps {
   /** 'preview' renders the same fields read-only for the template editor. */
   mode?: 'edit' | 'preview';
   disabled?: boolean;
+  /** Screenshot-only hook: open this relation field's combobox on mount. */
+  autoOpenRelationKey?: string;
 }
 
 interface FieldRowProps {
@@ -19,9 +21,10 @@ interface FieldRowProps {
   error?: string;
   disabled: boolean;
   onChange: (key: string, value: FieldValue) => void;
+  autoOpenRelation?: boolean;
 }
 
-function FieldRow({ field, value, error, disabled, onChange }: FieldRowProps): React.ReactElement {
+function FieldRow({ field, value, error, disabled, onChange, autoOpenRelation }: FieldRowProps): React.ReactElement {
   return (
     <div
       className={`sop-field${error ? ' sop-field--error' : ''}`}
@@ -36,7 +39,13 @@ function FieldRow({ field, value, error, disabled, onChange }: FieldRowProps): R
         <span className="sop-field__type">{FIELD_TYPE_LABELS[field.type]}</span>
       </div>
       <div className="sop-field__control" id={`sop-field-input-${field.key}`}>
-        <FieldControl field={field} value={value} disabled={disabled} onChange={(next) => onChange(field.key, next)} />
+        <FieldControl
+          field={field}
+          value={value}
+          disabled={disabled}
+          autoOpenRelation={autoOpenRelation}
+          onChange={(next) => onChange(field.key, next)}
+        />
       </div>
       {field.help && <p className="sop-field__help">{field.help}</p>}
       {error && (
@@ -53,7 +62,7 @@ function FieldRow({ field, value, error, disabled, onChange }: FieldRowProps): R
  * concerns so that the execution page and the template editor preview share it.
  */
 export function StepOutputForm(props: StepOutputFormProps): React.ReactElement {
-  const { schema, values, errors, onChange, mode = 'edit', disabled = false } = props;
+  const { schema, values, errors, onChange, mode = 'edit', disabled = false, autoOpenRelationKey } = props;
   const readOnly = mode === 'preview' || disabled;
 
   return (
@@ -75,6 +84,7 @@ export function StepOutputForm(props: StepOutputFormProps): React.ReactElement {
             value={values[field.key] ?? null}
             error={errors?.[field.key]}
             disabled={readOnly || Boolean(field.disabled)}
+            autoOpenRelation={field.key === autoOpenRelationKey}
             onChange={onChange}
           />
         ))}

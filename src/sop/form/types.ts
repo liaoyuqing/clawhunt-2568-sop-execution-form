@@ -68,6 +68,8 @@ export interface FieldSchema {
   /** Object type passed to the relation selector search endpoint. */
   relationType?: string;
   disabled?: boolean;
+  /** Hard length cap for text and textarea fields, in characters. */
+  maxLength?: number;
 }
 
 export interface StepSchema {
@@ -84,7 +86,7 @@ export type FieldValue =
   | null
   | string[]
   | AttachmentItem[]
-  | RelationItem[];
+  | RelationItem;
 
 export type FormValues = Record<string, FieldValue>;
 
