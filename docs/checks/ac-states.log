@@ -1,0 +1,73 @@
+# 验收点实测记录（订单 2568）
+
+执行环境：Windows，Node v26.13.1，npm 11.20.0，仓库根目录执行以下命令。
+所有输出都是本机真实运行结果，命令与末尾汇总行原样保留在 docs/checks/tests.log、docs/checks/build.log。
+
+## AC1 · 10 种字段在同一张截图中可见
+
+判据命令：`npm test -- StepOutputForm` ，用例 `renders all ten field types in one form`。
+用例断言：表单内 `[data-field-type]` 节点共 10 个、类型集合去重后为 10、顺序与 S3-SOP-010 一致。
+实测：通过；截图 docs/screenshots/01-step-output-all-fields.png 一屏包含 10 个字段（每行右侧标注类型）。
+
+## AC2 · 服务端字段级错误显示在对应字段下方
+
+判据命令：`npm test -- StepExecutionPage` ，用例 `shows the server field error under the matching field (AC2)`。
+用例断言：提交后 `error-customer_name` 出现在 `field-customer_name` 内部，文案为服务端返回的
+「该客户在本步骤已有提交记录，请勿重复提交」，且未报错的字段不出现错误节点；页面顶部同时提示
+「提交未通过服务端校验，请按字段提示修正」。
+另一条用例 `clears the field error after the value is corrected and then completes` 断言：改值后错误立即消失，再次提交成功。
+实测：通过；截图 docs/screenshots/02-server-field-error.png。
+补充：`StepOutputForm` 的用例 `renders a field error directly below the matching control` 用
+`compareDocumentPosition` 断言错误节点在控件之后（DOM 顺序在下方），不是仅靠 CSS 定位。
+
+## AC3 · 跳过原因少于 5 个字无法提交
+
+判据命令：`npm test -- dialogs` ，用例 `keeps confirm disabled until the reason has at least five characters (AC3)`。
+用例断言：输入 4 个字「客户改期」后计数器为 `4 / 5 字`、错误文案为「跳过原因不少于 5 个字」、
+`skip-confirm` 的 `aria-disabled=true`，点击后 `onConfirm` 未被调用；补 1 个字后计数器 `5 / 5 字`、
+`aria-disabled=false`，点击后 `onConfirm` 收到「客户改期了」。
+页面级用例 `requires a five-character skip reason in the page flow (AC3)` 覆盖同样边界并断言流程提示。
+实测：通过；截图 docs/screenshots/03-skip-dialog-validation.png（4 字，红色提示 + 按钮禁用）。
+
+## AC4 · 受阻弹窗缺少预计解除日期无法提交
+
+判据命令：`npm test -- dialogs` ，用例 `keeps confirm disabled when the expected resolve date is missing (AC4)`。
+用例断言：只填原因时出现「预计解除日期为必填项」、`block-confirm` 的 `aria-disabled=true`，点击不触发 `onConfirm`；
+点「7 天后」后 `aria-disabled=false`，提交载荷为 `{ reason, expectedResolveDate: YYYY-MM-DD }`。
+实测：通过；截图 docs/screenshots/04-block-dialog-validation.png（原因为空日期为空的初始态已填入原因，红色提示 + 按钮禁用）。
+
+## 附加验收 · 受阻后「解除受阻」
+
+判据命令：`npm test -- StepExecutionPage` ，用例 `blocks the step and shows the resolve button` 与
+`shows the blocked banner in the blocked demo scene and resolves it`。
+用例断言：受阻后出现 `blocked-banner` 且包含原因、`resolve-block` 按钮存在、`complete-button` 为 `aria-disabled=true`；
+点「解除受阻」后横幅消失、完成按钮恢复可用。
+实测：通过；截图 docs/screenshots/05-blocked-state-resolve.png。
+
+## 附加验收 · 渲染器复用
+
+判据命令：`npm test -- TemplateEditorPreview`。
+用例断言：预览页的 `sop-output-form` 带 `data-mode=preview`，10 个字段齐全，输入框为 disabled，无「完成」按钮，
+字典选项正常加载。
+实测：通过；截图 docs/screenshots/06-template-editor-preview.png。
+
+## 截图复现
+
+```bash
+npm run build
+npm run preview -- --port 4173
+# 另开终端：
+$env:PREVIEW_URL='<预览服务地址>'; node scripts/capture-screenshots.mjs
+```
+
+脚本输出（本机实测）：
+
+```
+ok   01-step-output-all-fields.png  scene=default  1440x1400
+ok   02-server-field-error.png  scene=error  1440x1400
+ok   03-skip-dialog-validation.png  scene=skip  1280x820
+ok   04-block-dialog-validation.png  scene=block  1280x900
+ok   05-blocked-state-resolve.png  scene=blocked  1440x1400
+ok   06-template-editor-preview.png  scene=preview  1440x1200
+all 6 screenshots written to docs/screenshots
+```
