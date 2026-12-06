@@ -18,8 +18,11 @@
 
 ## 安装与运行
 
+仓库提交了 `package-lock.json`（lockfileVersion 3，锁定 244 条依赖记录），干净环境请用 `npm ci` 安装：
+
 ```bash
-npm install            # 安装依赖（约 1 分钟）
+npm ci                 # 按 lockfile 精确安装（实测 193 个包，首次约 170 秒，含下载）
+npm install            # 开发时也可用；它会按 package.json 更新 lockfile
 npm run dev            # 开发模式，本机 5173 端口
 npm run build          # 类型检查 + 生产构建，产物在 dist/
 npm run preview        # 预览构建产物，默认 4173 端口
@@ -27,7 +30,24 @@ npm test               # 单元测试（vitest run）
 npm run typecheck      # 只跑 tsc -b
 ```
 
+`npm ci` 本机实测输出（Node v26.13.1 / npm 11.20.0，干净目录）：
+
+```
+$ npm ci
+added 193 packages
+NPM_CI_EXIT=0
+```
+
 `npm run build` 里已经包含 `tsc -b`，构建失败会直接报类型错误。
+
+### 可复现性
+
+- 依赖版本由 `package-lock.json` 锁定，`npm ci` 在空目录可直接装出同一棵依赖树（实测量见上）。
+- 构建产物文件名带内容哈希（`dist/assets/index-<hash>.js`），哈希由源码与构建工具链版本共同决定，
+  跨机器、跨 Node/npm 版本可能不同。本仓库只保证「同一 lockfile + 同一 Node 大版本下
+  `npm ci` → `tsc -b` → `vitest run` → `npm run build` 全部成功、测试 16/16 通过」，
+  不主张产物的字节或哈希一致。
+- 单元测试不依赖网络：mock 接口在内存中运行，`setMockLatency(0)` 关闭人为延迟。
 
 ### 演示场景（截图与验收用）
 
@@ -64,7 +84,8 @@ src/
   test/setup.ts             vitest 环境（jest-dom）
 scripts/capture-screenshots.mjs  用无头浏览器批量截图
 docs/screenshots/          已生成的验收截图
-docs/checks/               测试与构建的原始输出
+docs/checks/               测试、构建、npm ci 复现的原始输出（tests.log / build.log / ci.log / ac-states.log）
+package-lock.json          锁定依赖版本，npm ci 依据它安装
 ```
 
 ## 字段类型（S3-SOP-010）

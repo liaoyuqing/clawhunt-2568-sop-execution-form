@@ -1,0 +1,31 @@
+# 干净目录复现（npm ci 路径）
+
+环境：Windows，Node v26.13.1，npm 11.20.0，干净目录（只解包仓库文件，无 node_modules）。
+依赖版本全部来自仓库内的 package-lock.json（lockfileVersion 3，244 条 locked 记录）。
+
+```
+$ npm ci
+added 193 packages
+NPM_CI_EXIT=0
+NPM_CI_SECONDS=170.2
+
+$ npx tsc -b
+TSC_EXIT=0
+
+$ npx vitest run
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+TEST_EXIT=0
+
+$ npm run build
+dist/index.html                   0.42 kB
+dist/assets/index-vpD9gmbm.css  209.33 kB
+dist/assets/index-kaAZziEg.js   531.79 kB
+BUILD_EXIT=0
+```
+
+说明：
+
+- 首次 npm ci 走网络下载，墙钟 170.2 秒；缓存预热后同一命令复跑为 57.5 秒（实测）。
+- 构建产物文件名带内容哈希，跨机器、跨 Node/npm 版本可能不同，这里只记录本机值，不作为跨环境一致性承诺。
+- 可复现的判据是：同一 lockfile + 同一 Node 大版本下，上述四条命令退出码为 0、测试 16/16 通过。
